@@ -1,0 +1,11 @@
+{
+  "name": "track-compiler",
+  "private": true,
+  "type": "module",
+  "description": "实验 E2/E3/E6：L1 剧本 IR + L2 调度 IR → L3 演员状态轨 → sample(t)；附连续性检查。零依赖。",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "demo": "node cli.mjs",
+    "demo:rules": "node cli.mjs --rules"
+  }
+}

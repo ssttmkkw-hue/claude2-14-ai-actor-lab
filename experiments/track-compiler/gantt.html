@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>track-compiler · 状态轨甘特图</title>
+<style>
+  body { font: 13px/1.4 system-ui, sans-serif; margin: 0; background: #14161a; color: #ddd; }
+  header { padding: 8px 12px; display: flex; gap: 12px; align-items: center; background: #1d2026; position: sticky; top: 0; z-index: 2; }
+  #wrap { display: flex; gap: 10px; padding: 10px; }
+  #gantt { flex: 1; overflow-x: auto; }
+  svg text { fill: #ccc; font-size: 11px; }
+  #side { width: 360px; }
+  canvas { background: #1b1e24; border: 1px solid #333; }
+  pre { font-size: 11px; max-height: 360px; overflow: auto; background: #1b1e24; padding: 6px; }
+  .warn { color: #f0b860; } .ok { color: #7c7; } .bad { color: #f77; }
+</style>
+</head>
+<body>
+<header>
+  <b>末班车 · L3 状态轨</b>
+  <label><input type="radio" name="l2" value="hand" checked> 手写 L2</label>
+  <label><input type="radio" name="l2" value="rules"> 规则版 L2</label>
+  <label>seed <input id="seed" value="0" size="4"></label>
+  <span id="status"></span>
+</header>
+<div id="wrap">
+  <div id="gantt"></div>
+  <div id="side">
+    <canvas id="map" width="360" height="220"></canvas>
+    <div id="tline"></div>
+    <pre id="state"></pre>
+    <div id="report"></div>
+  </div>
+</div>
+<script type="module">
+import { compile, sample, check, autoBlock } from './src/index.js';
+
+const play = await (await fetch('./play/last-bus.l1.json')).json();
+const hand = await (await fetch('./play/last-bus.l2.json')).json();
+const PX = 28, ROW = 16, LEFT = 90;
+let l3, cursorT = 0;
+const color = (id) => l3.cast.find((c) => c.id === id)?.color || '#aaa';
+const POST = { stand: '#3b4a5c', sit: '#7a5c3b' };
+
+function build() {
+  const mode = document.querySelector('input[name=l2]:checked').value;
+  l3 = compile(play, mode === 'hand' ? hand : autoBlock(play), { seed: document.getElementById('seed').value });
+  const r = check(l3);
+  document.getElementById('status').innerHTML = `时长 ${l3.duration}s · ${l3.beats.length} 拍 · ` +
+    (r.ok ? '<span class="ok">连续性 0 违规</span>' : `<span class="bad">${r.summary.length} 段违规</span>`) +
+    (l3.warnings.length ? ` · <span class="warn">${l3.warnings.length} warning</span>` : '');
+  document.getElementById('report').innerHTML =
+    r.summary.map((g) => `<div class="bad">[${g.kind}] ${g.actor} ${g.t0}–${g.t1}s ${g.detail}</div>`).join('') +
+    l3.warnings.map((w) => `<div class="warn">[${w.kind}] ${w.beat || ''} ${w.msg}</div>`).join('');
+  drawGantt();
+  show(cursorT);
+}
+
+function drawGantt() {
+  const W = LEFT + l3.duration * PX + 20;
+  const rows = [];
+  const s = [];
+  const rect = (x0, x1, y, h, fill, title = '', label = '') => {
+    s.push(`<rect x="${LEFT + x0 * PX}" y="${y}" width="${Math.max(1, (x1 - x0) * PX)}" height="${h}" fill="${fill}" rx="2"><title>${title}</title></rect>`);
+    if (label) s.push(`<text x="${LEFT + x0 * PX + 2}" y="${y + h - 4}">${label}</text>`);
+  };
+  let y = 4;
+  // 拍
+  for (const b of l3.beats) {
+    rect(b.t0, b.t1, y, ROW, '#2a2f38', b.line, b.id);
+    if (b.lineT1 > b.lineT0) rect(b.lineT0, b.lineT1, y + ROW - 3, 3, color(b.who));
+  }
+  s.push(`<text x="4" y="${y + 12}">beats</text>`); y += ROW + 4;
+  for (const c of l3.camera) rect(c.t0, c.t1, y, ROW, '#333a44', c.subjects.join(','), `${c.shot}:${c.subjects.join(',')}`);
+  s.push(`<text x="4" y="${y + 12}">camera</text>`); y += ROW + 8;
+
+  for (const [id, tr] of Object.entries(l3.actors)) {
+    const lane = (name) => { s.push(`<text x="4" y="${y + 12}" style="fill:${color(id)}">${id}.${name}</text>`); const yy = y; y += ROW + 2; return yy; };
+    let yy = lane('onstage');
+    for (const iv of tr.onstage) rect(iv.t0, iv.t1 ?? l3.duration, yy, ROW, color(id) + '55');
+    yy = lane('root');
+    for (const m of tr.root.moves) if (!m.teleport) rect(m.t0, m.t1, yy, ROW, color(id), `${m.L}m`, `${m.L}m`);
+    for (const g of tr.yaw.segs) if (g.kind === 'turn') rect(g.t0, g.t1, yy + ROW - 4, 4, '#ddd', 'turn');
+    yy = lane('posture');
+    tr.posture.forEach((p, i) => {
+      const t1 = tr.posture[i + 1]?.t0 ?? l3.duration;
+      rect(p.t0, t1, yy, ROW, POST[p.state], p.state, p.state);
+      if (p.trans) rect(p.t0, p.t0 + p.trans, yy, ROW, '#fff3', 'transition');
+    });
+    yy = lane('attention');
+    tr.attention.forEach((a, i) => {
+      const t1 = tr.attention[i + 1]?.t ?? l3.duration;
+      rect(a.t, t1, yy, ROW, a.auto ? '#4b3f63' : '#2f4b4b', a.target, a.target);
+    });
+    yy = lane('clips');
+    for (const c of tr.clips) rect(c.start, c.end, yy, ROW, c.auto ? '#555' : '#8a6d2f', c.type, c.type);
+    yy = lane('speech');
+    for (const sp of tr.speech) rect(sp.t0, sp.t1, yy, ROW, color(id), sp.text, sp.text);
+    y += 6;
+  }
+  // 物件
+  for (const [pid, tr] of Object.entries(l3.props)) {
+    s.push(`<text x="4" y="${y + 12}">${pid}</text>`);
+    tr.forEach((p, i) => rect(p.t, tr[i + 1]?.t ?? l3.duration, y, ROW, color(p.holder), p.holder, p.holder || p.at));
+    y += ROW + 4;
+  }
+  for (let t = 0; t <= l3.duration; t += 5) s.push(`<line x1="${LEFT + t * PX}" x2="${LEFT + t * PX}" y1="0" y2="${y}" stroke="#ffffff10"/><text x="${LEFT + t * PX + 2}" y="${y + 12}">${t}s</text>`);
+  s.push(`<line id="cur" x1="0" x2="0" y1="0" y2="${y}" stroke="#f55" stroke-width="1.5"/>`);
+  const el = document.getElementById('gantt');
+  el.innerHTML = `<svg width="${W}" height="${y + 20}">${s.join('')}</svg>`;
+  const svg = el.querySelector('svg');
+  const pick = (e) => { const r = svg.getBoundingClientRect(); show(Math.max(0, Math.min(l3.duration, (e.clientX - r.left - LEFT) / PX))); };
+  svg.addEventListener('mousemove', (e) => e.buttons && pick(e));
+  svg.addEventListener('mousedown', pick);
+}
+
+// 俯视图：位置、朝向、注视线、锚点、障碍
+function show(t) {
+  cursorT = t;
+  const cur = document.querySelector('#cur');
+  if (cur) { cur.setAttribute('x1', LEFT + t * PX); cur.setAttribute('x2', LEFT + t * PX); }
+  const s = sample(l3, t);
+  const cv = document.getElementById('map'), g = cv.getContext('2d');
+  const S = 26, ox = cv.width / 2, oz = 80;
+  const P = (x, z) => [ox + x * S, oz + z * S];
+  g.clearRect(0, 0, cv.width, cv.height);
+  g.fillStyle = '#2b2f37';
+  for (const o of l3.set.obstacles) { const [a, b] = P(...o.min), [c, d] = P(...o.max); g.fillRect(a, b, c - a, d - b); }
+  g.fillStyle = '#777'; g.font = '10px sans-serif';
+  for (const [id, an] of Object.entries(l3.set.anchors)) { const [x, y] = P(...an.pos); g.fillRect(x - 2, y - 2, 4, 4); g.fillText(id, x + 4, y - 3); }
+  for (const a of Object.values(s.actors)) {
+    if (!a.visible) continue;
+    let [x, y] = P(...a.pos);
+    if (a.posture.seat) { const sp = P(...a.posture.seat.pos); x += (sp[0] - x) * a.posture.sitAmount; y += (sp[1] - y) * a.posture.sitAmount; }
+    const gp = P(a.gaze.point[0], a.gaze.point[2]);
+    g.strokeStyle = '#ffffff40'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (gp[0] - x) * 0.4, y + (gp[1] - y) * 0.4); g.stroke();
+    g.fillStyle = color(a.id); g.beginPath(); g.arc(x, y, a.posture.sitAmount > 0.5 ? 6 : 8, 0, 7); g.fill();
+    g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(a.yaw) * 12, y + Math.cos(a.yaw) * 12); g.stroke();
+    g.fillStyle = '#fff'; g.fillText(a.id + (a.holding ? ' 🎫' : '') + (a.speaking ? ' 🗨' : ''), x + 9, y + 4);
+  }
+  g.fillStyle = '#888'; g.fillText('观众 ↓ (+z)', 6, cv.height - 6);
+  const b = s.beat;
+  document.getElementById('tline').innerHTML = `<b>t=${t.toFixed(2)}s</b> ${b?.id || ''} ${b?.line ? `${b.who}：${b.line}` : ''} · 镜头 ${s.camera.shot}`;
+  const brief = Object.fromEntries(Object.values(s.actors).map((a) => [a.id, {
+    visible: a.visible, pos: a.pos.map((v) => +v.toFixed(2)), yaw: +a.yaw.toFixed(2), posture: `${a.posture.state} ${a.posture.sitAmount.toFixed(2)}`,
+    gaze: a.gaze.target, clips: a.clips.map((c) => `${c.type}:${c.w.toFixed(2)}`), mouth: +a.mouth.toFixed(2),
+    emotion: Object.fromEntries(Object.entries(a.emotion).filter(([, v]) => v > 0.01).map(([k, v]) => [k, +v.toFixed(2)])),
+  }]));
+  document.getElementById('state').textContent = JSON.stringify(brief, null, 1);
+}
+
+document.querySelectorAll('input[name=l2]').forEach((r) => r.addEventListener('change', build));
+document.getElementById('seed').addEventListener('change', build);
+build();
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{
+  "title": "末班车",
+  "set": {
+    "id": "bus_stop_night",
+    "bounds": { "x": [-6.5, 6.5], "z": [-2.5, 3] },
+    "anchors": {
+      "bench":      { "pos": [0, -1], "kind": "seat", "slots": [[-0.45, -1], [0.45, -1]], "facing": 0, "seatHeight": 0.45 },
+      "sign":       { "pos": [2.4, -1.3], "kind": "landmark" },
+      "bus_door":   { "pos": [3.4, 0.9], "kind": "mark" },
+      "street_far": { "pos": [9, 1.5], "kind": "lookat" },
+      "wing_l":     { "pos": [-6, 0], "kind": "exit" },
+      "wing_r":     { "pos": [6, 0.6], "kind": "exit" }
+    },
+    "obstacles": [
+      { "id": "bench", "min": [-1, -1.3], "max": [1, -0.75] },
+      { "id": "sign",  "min": [2.3, -1.4], "max": [2.5, -1.2] }
+    ]
+  },
+  "props": { "ticket": { "holder": "zhou" } },
+  "cast": [
+    { "id": "lin",    "name": "林",   "traits": ["克制", "倔"], "color": "#c96f6f" },
+    { "id": "zhou",   "name": "周",   "traits": ["急躁", "心软"], "color": "#5f8fc9" },
+    { "id": "driver", "name": "司机", "traits": ["疲惫"], "color": "#8fae6a" }
+  ],
+  "scenes": [{
+    "id": "s1",
+    "start": {
+      "lin":    { "anchor": "bench", "posture": "sit" },
+      "zhou":   { "anchor": "wing_l", "offstage": true },
+      "driver": { "anchor": "wing_r", "offstage": true }
+    },
+    "beats": [
+      { "id": "b1",  "who": "zhou",   "to": "lin",  "line": "你还在这儿？",          "intent": "试探", "emotion": { "surprise": 0.5, "tenderness": 0.3 } },
+      { "id": "b2",  "who": "lin",    "to": null,   "line": "车还没来。",            "intent": "回避", "emotion": { "sorrow": 0.4 } },
+      { "id": "b3",  "who": "zhou",   "to": "lin",  "line": "末班车早就过了。",      "intent": "戳破", "emotion": { "anger": 0.4 } },
+      { "id": "b4",  "who": "lin",    "to": "zhou", "line": "那就再等等。",          "intent": "固执", "emotion": { "sorrow": 0.5, "anger": 0.2 } },
+      { "id": "b5",  "who": "zhou",   "to": "lin",  "line": "……那我陪你等。",        "intent": "让步", "emotion": { "tenderness": 0.6 } },
+      { "id": "b6",  "who": "zhou",   "to": "lin",  "line": "这是明天的票，你拿着。", "intent": "照顾", "emotion": { "tenderness": 0.7 } },
+      { "id": "b7",  "who": "lin",    "to": "zhou", "line": "……谢谢。",              "intent": "松动", "emotion": { "tenderness": 0.4, "sorrow": 0.3 } },
+      { "id": "b8",  "who": "driver", "to": null,   "line": "最后一班，走不走？",    "intent": "催促", "emotion": { "anger": 0.2 } },
+      { "id": "b9",  "who": "lin",    "to": "zhou", "line": "你也回去吧。",          "intent": "告别", "emotion": { "tenderness": 0.5, "sorrow": 0.3 } },
+      { "id": "b10", "who": "zhou",   "to": "lin",  "line": "嗯。路上小心。",        "intent": "放手", "emotion": { "sorrow": 0.4, "tenderness": 0.5 } },
+      { "id": "b11", "who": "zhou",   "to": null,   "line": "",                      "intent": "独处", "emotion": { "sorrow": 0.5 }, "hold": 2.5 }
+    ]
+  }]
+}

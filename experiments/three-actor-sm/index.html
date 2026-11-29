@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>three-actor-sm · 胶囊演员演《末班车》</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0d0f14; color: #ddd; font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
+  #ui { position: fixed; left: 0; right: 0; bottom: 0; padding: 8px 12px; background: #000a; display: flex; gap: 10px; align-items: center; }
+  #ui input[type=range] { flex: 1; }
+  #sub { position: fixed; left: 0; right: 0; bottom: 56px; text-align: center; font-size: 22px; text-shadow: 0 0 6px #000; pointer-events: none; }
+  #hud { position: fixed; left: 10px; top: 10px; font: 12px/1.45 ui-monospace, monospace; background: #0008; padding: 6px 8px; white-space: pre; pointer-events: none; }
+  button, select { background: #222; color: #ddd; border: 1px solid #444; padding: 3px 8px; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="hud"></div>
+<div id="sub"></div>
+<div id="ui">
+  <button id="play">▶</button>
+  <button id="back" title="上一帧">⏮</button>
+  <button id="fwd" title="下一帧">⏭</button>
+  <input id="scrub" type="range" min="0" max="1" step="0.001" value="0">
+  <span id="time">0.00</span>
+  <select id="speed"><option>0.5</option><option selected>1</option><option>2</option></select>
+  <select id="cam"><option value="director">导演镜头</option><option value="orbit">自由视角</option><option value="top">俯视</option></select>
+  <select id="l2"><option value="hand">手写 L2</option><option value="rules">规则版 L2</option></select>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

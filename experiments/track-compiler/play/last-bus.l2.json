@@ -1,0 +1,51 @@
+{
+  "play": "末班车",
+  "note": "手写调度 IR：只写语义（谁、做什么、对谁、在哪个词上），不写时间和坐标。",
+  "beats": [
+    { "beat": "b1", "actions": [
+      { "actor": "zhou", "do": "enter", "from": "wing_l", "target": "lin", "dist": 1.5, "when": "before_line" },
+      { "actor": "zhou", "do": "gesture", "name": "open_palm", "when": "on:还在" },
+      { "actor": "lin",  "do": "look", "target": "zhou", "when": "react" }
+    ], "shot": { "intent": "two", "favor": "zhou" } },
+    { "beat": "b2", "actions": [
+      { "actor": "lin", "do": "look", "target": "street_far", "when": "with_line" }
+    ], "shot": { "intent": "single", "favor": "lin" } },
+    { "beat": "b3", "actions": [
+      { "actor": "zhou", "do": "approach", "target": "lin", "dist": 1.1, "when": "with_line" },
+      { "actor": "zhou", "do": "gesture", "name": "beat", "when": "on:早就" }
+    ], "shot": { "intent": "two", "favor": "zhou" } },
+    { "beat": "b4", "actions": [
+      { "actor": "lin", "do": "look", "target": "zhou", "when": "on:那就" },
+      { "actor": "lin", "do": "look", "target": "street_far", "when": "after_line" }
+    ], "shot": { "intent": "single", "favor": "lin" } },
+    { "beat": "b5", "actions": [
+      { "actor": "zhou", "do": "sit", "anchor": "bench", "when": "with_line" }
+    ], "shot": { "intent": "two" } },
+    { "beat": "b6", "actions": [
+      { "actor": "zhou", "do": "give", "prop": "ticket", "to": "lin", "when": "on:拿着" },
+      { "actor": "lin",  "do": "look", "target": "zhou", "when": "react" }
+    ], "shot": { "intent": "two", "favor": "zhou" } },
+    { "beat": "b7", "actions": [
+      { "actor": "lin", "do": "look", "target": "down", "when": "with_line" },
+      { "actor": "lin", "do": "react", "kind": "nod", "when": "after_line" }
+    ], "shot": { "intent": "single", "favor": "lin" } },
+    { "beat": "b8", "actions": [
+      { "actor": "driver", "do": "enter", "from": "wing_r", "to": "bus_door", "when": "before_line" },
+      { "actor": "driver", "do": "gesture", "name": "open_palm", "when": "on:走不走" },
+      { "actor": "lin",  "do": "look", "target": "driver", "when": "react" },
+      { "actor": "zhou", "do": "look", "target": "driver", "when": "react" }
+    ], "shot": { "intent": "wide" } },
+    { "beat": "b9", "actions": [
+      { "actor": "lin", "do": "stand", "when": "before_line" },
+      { "actor": "lin", "do": "look", "target": "zhou", "when": "with_line" }
+    ], "shot": { "intent": "two", "favor": "lin" } },
+    { "beat": "b10", "actions": [
+      { "actor": "lin",    "do": "cross_to", "to": "bus_door", "when": "after_line" },
+      { "actor": "driver", "do": "exit", "to": "wing_r", "when": "after_line" },
+      { "actor": "lin",    "do": "exit", "to": "wing_r", "when": "after_line" }
+    ], "shot": { "intent": "two", "favor": "zhou" } },
+    { "beat": "b11", "actions": [
+      { "actor": "zhou", "do": "look", "target": "street_far", "when": "with_line" }
+    ], "shot": { "intent": "single", "favor": "zhou" } }
+  ]
+}

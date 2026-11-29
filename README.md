@@ -38,4 +38,4 @@
 
 ## 本地运行实验
 
-各个实验在 `experiments/` 下，各自有 README。不要提交 `.env` 或密钥。
+各个实验在 `experiments/` 下，各自有 README：`track-compiler/`（L2→L3 编译器、`sample(t)`、连续性检查，`node cli.mjs`）、`three-actor-sm/`（three.js 胶囊演员，需在仓库根 `python3 -m http.server`）。不要提交 `.env` 或密钥。
