@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+build/
+.out/
+coverage/
+.cache/
+.DS_Store
+*.log
+src/
+# src/ is a local symlink to existing sibling repos; do not vendor them
