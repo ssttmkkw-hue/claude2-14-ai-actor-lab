@@ -9,6 +9,6 @@ coverage/
 .cache/
 .DS_Store
 *.log
-src
-src/
+/src
+/src/
 # src is a local symlink to existing sibling repos; do not vendor them
